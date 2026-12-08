@@ -389,13 +389,6 @@ body.hasbar{padding-bottom:130px}
 <tr><td colspan="3" class="lb">10. UPLIFT (TICK BELOW)  [<span class="tk" data-u="L">LITERS</span> / <span class="tk" data-u="USG">USG</span> / <span class="tk" data-u="IMPG">IMPG</span>]<input id="mh_unit" data-text value="USG" style="display:none"></td><td colspan="5" class="wh"><input id="mh_f10"></td></tr>
 <tr><td colspan="3" class="lb">11. S.G. / DENSITY (kg/L)</td><td colspan="5" class="wh" id="mh_sgcell"><input id="mh_f11"></td></tr>
 <tr><td colspan="3" class="lb">12. BOWSER UPLIFT (kg) (F10 x F11)</td><td colspan="5" class="gr" id="mh_f12">0</td></tr>
-<tr><td colspan="8" style="background:#e2e8f0;text-align:center;font-size:12px">FUELLING CARRIED OUT IN ACCORDANCE WITH FUELLING INSTRUCTIONS BY</td></tr>
-<tr><td colspan="3" class="lb">13. NAME:</td><td colspan="5" class="wh"><input id="mh_name" data-text></td></tr>
-<tr><td colspan="3" class="lb">14. TIME START:</td><td colspan="4" class="wh"><div class="tm"><input id="mh_tstart"><button type="button" class="now" id="btn_start" data-for="mh_tstart" data-name="14. TIME START">UTC</button></div></td><td class="lb" style="text-align:center">Hrs</td></tr>
-<tr><td colspan="3" class="lb">15. TIME COMPLETED:</td><td colspan="4" class="wh"><div class="tm"><input id="mh_tend"><button type="button" class="now" id="btn_end" data-for="mh_tend" data-name="15. TIME COMPLETED">UTC</button></div></td><td class="lb" style="text-align:center">Hrs</td></tr>
-<tr><td colspan="3" class="lb">16. FUEL TYPE:</td><td colspan="5" class="fx">JET A-1</td></tr>
-<tr><td colspan="3" class="lb">17. FUEL SUPPLIER CODE:</td><td colspan="5" class="wh"><input id="mh_supp" data-text></td></tr>
-<tr><td colspan="3" class="lb">18. RECEIPT NO.:</td><td colspan="5" class="wh"><input id="mh_rcpt" data-int></td></tr>
 </table>
 </template>
 
@@ -478,14 +471,13 @@ const SHEETS = [
 /* MH: 엑셀 계산식 그대로 (E14=E18, E15=E13+E14, E18=E16*E17). 10번 단위 기본 USG (×3.78541), LITERS ×1, IMPG ×4.54609 — 바꿀 때 확인 창
    시간 버튼: 시작 시간이 있어야 종료 버튼이 켜짐, 이미 적힌 시간은 확인 후에만 바뀜 */
 const UNIT = { L: [1, 'LITERS'], USG: [CONV, 'USG'], IMPG: [4.54609, 'IMPG'] };
-SHEETS.push({ code: 'MH', id: 'mh', ver: '4', w: 553, calc() {
+SHEETS.push({ code: 'MH', id: 'mh', ver: '5', w: 553, calc() {
   const u = UNIT[$('mh_unit').value] ? $('mh_unit').value : 'USG';
   sheet.querySelectorAll('.smh .tk').forEach(t => t.classList.toggle('on', t.dataset.u === u));
   const f12 = v('mh_f10') * UNIT[u][0] * v('mh_f11');
   const f8 = f12, f9 = v('mh_f7') + f8;
   const R = x => Math.round(x).toLocaleString('en-US');
   $('mh_f12').innerText = R(f12); $('mh_f8').innerText = R(f8); $('mh_f9').innerText = R(f9);
-  $('btn_end').disabled = $('mh_tstart').value.trim() === '';
   return { base: 0, disc: 0, ready: false, sgEl: $('mh_sgcell') };
 }});
 const BY = {}; SHEETS.forEach(s => BY[s.id] = s);
