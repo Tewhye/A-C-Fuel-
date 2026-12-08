@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="STX Fuel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>STX Fuel Sheets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 라인 정비 현장의 전문 도구. 차분하고 고급스럽게, 어르신도 보기 쉽게 큰 글씨·높은 대비
+   IDEA: 깔끔한 흰 서류 위의 STX 빨간 포인트 (항공사 코드 표지판만 노랑)
+   PICTURE: 첫 화면은 큰 항공사 코드 카드만, 시트 화면은 흰 바탕 위 종이 연료지
+   COLOUR and TYPE: 흰색·연회색 #f4f6f9, STX 빨강 #e8000a, 표지판 노랑 #ffc93c / Barlow Condensed + Pretendard
+   LAYOUT: 세로 화면은 그림 위·항공사 카드 아래, 가로 화면은 그림 왼쪽·카드 오른쪽. 시트 화면은 남색 바탕 위 흰 종이 */
+:root{color-scheme:light;--night:#f4f6f9;--night2:#ffffff;--ink:#0f172a;--mute:#5b6b80;--line:#e1e7ef;--sign:#ffc93c;--stx:#e8000a;--glass:#fff}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--night);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:Pretendard,'Pretendard Variable',-apple-system,'Apple SD Gothic Neo','Segoe UI','Malgun Gothic',sans-serif;color:var(--ink);overflow-x:hidden;min-height:100svh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 상단 바 */
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;height:62px;padding:0 max(14px,env(safe-area-inset-left));background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.logo svg{width:30px;height:30px;flex:none}
+.logo b{font:800 24px/1 'Barlow Condensed',sans-serif;letter-spacing:3px;color:#0f172a}
+.logo b i{font-style:normal;color:var(--stx)}
+.logo span{font:600 13px/1 'Barlow Condensed',sans-serif;letter-spacing:2px;color:var(--mute);text-transform:uppercase}
+.chip{display:none;align-items:center;gap:8px;white-space:nowrap}
+.chip b{background:var(--stx);color:#fff;font:800 22px/1 'Barlow Condensed',sans-serif;padding:7px 12px 6px;border-radius:8px;letter-spacing:1px}
+.chip span{font:600 15px/1 'Barlow Condensed',sans-serif;letter-spacing:1.5px;color:var(--mute);text-transform:uppercase}
+.sp{flex:1}
+.tbtn{min-height:46px;min-width:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--glass);color:var(--ink);font:700 17px/1 Pretendard,-apple-system,sans-serif;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+.tbtn:active{background:#eef2f7}
+.tbtn:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.tbtn svg{width:20px;height:20px}
+.tools{display:none;align-items:center;gap:6px}
+.zoomlbl{min-width:66px;font-size:15px;font-variant-numeric:tabular-nums}
+.reset{color:#ffb3b3;border-color:rgba(255,120,120,.35);background:rgba(232,0,10,.12)}
+#back{display:none}
+.onsheet .tools,.onsheet .chip{display:flex}
+.onsheet #back{display:inline-flex}
+.onsheet .logo{display:none}
+@media (max-height:500px){.top{height:54px}}
+@media (max-width:620px){.chip span{display:none}}
+@media (max-width:430px){.tbtn{padding:0 10px;font-size:15px}.zoomlbl{min-width:54px}.top{gap:6px}#back .t{display:none}}
+</style>
+</head>
+<body>
+
+<div class="top" id="top">
+  <button class="tbtn" id="back" type="button" aria-label="뒤로가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span class="t">뒤로</span></button>
+  <a class="logo" href="#home" aria-label="STX 홈"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#e8000a"/><path d="M7 18.5l7.2-1.3L19.6 9c.5-.8 1.8-.6 1.9.4l-.9 7 4.2-.8c.7-.1 1.3.4 1.2 1.1l-.1.6-5.6 1.9-1.4 6.2c-.2.8-1.3 1-1.8.3l-.4-.6.2-5.2-7.7 2.5-1.6-1.9z" fill="#fff"/></svg><b>ST<i>X</i></b><span>Aero Service</span></a>
+  <div class="chip"><b id="chipcode">9G</b><span id="chipname"></span></div>
+  <span class="sp"></span>
+  <div class="tools">
+    <button class="tbtn" id="zout" type="button" aria-label="글자 작게">가−</button>
+    <button class="tbtn zoomlbl" id="zlbl" type="button" aria-label="화면 맞춤">100%</button>
+    <button class="tbtn" id="zin" type="button" aria-label="글자 크게">가+</button>
+    <button class="tbtn reset" id="reset" type="button">초기화</button>
+  </div>
+</div>
+
+<style>
+#home{min-height:calc(100svh - 62px);display:flex;align-items:center;justify-content:center;padding:28px max(18px,4vw) calc(28px + env(safe-area-inset-bottom));background:#f4f6f9}
+.gates{width:min(100%,980px)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:170px;padding:20px 18px 18px;border-radius:22px;border:1px solid #e1e7ef;background:#fff;color:var(--ink);text-align:left;cursor:pointer;font:inherit;box-shadow:0 1px 2px rgba(15,23,42,.06),0 10px 28px rgba(15,23,42,.08);transition:transform .15s,border-color .15s,box-shadow .15s}
+.card:active{transform:scale(.97);border-color:var(--stx)}
+.card:focus-visible{outline:3px solid var(--stx);outline-offset:3px}
+.card .code{font:800 72px/.85 'Barlow Condensed',sans-serif;letter-spacing:1px;color:#0f172a}
+.card .name{font:600 15px/1.2 'Barlow Condensed',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute)}
+.card .go{position:absolute;right:16px;top:16px;width:38px;height:38px;border-radius:50%;background:var(--stx);display:grid;place-items:center}
+.card .go svg{width:20px;height:20px}
+.card .st{display:none;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--stx)}
+.card .st::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--stx);box-shadow:0 0 0 4px rgba(232,0,10,.14)}
+.card.saved .st{display:inline-flex}
+@media (max-width:520px){.grid{gap:12px}.card{min-height:150px;padding:16px 14px 14px}.card .code{font-size:58px}.card .name{font-size:14px;letter-spacing:1px}.card .go{width:32px;height:32px;right:12px;top:12px}.card .go svg{width:17px;height:17px}}
+@media (min-width:760px),(orientation:landscape){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:560px){#home{min-height:calc(100svh - 54px);padding:18px}.card{min-height:150px}.card .code{font-size:56px}}
+</style>
+<div id="home">
+  <section class="gates" aria-label="항공사 선택">
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+
+<style>
+#stage{display:none;overflow-x:auto;overflow-y:hidden;padding:14px 0 28px;-webkit-overflow-scrolling:touch}
+.onsheet #stage{display:block}
+.onsheet #home{display:none}
+html:has(body.onsheet),body.onsheet{background:#fff}
+.onsheet .top{background:rgba(255,255,255,.94);border-bottom-color:#e3e8ef;color:#0f172a}
+.onsheet .tbtn{background:#fff;color:#0f172a;border-color:#d5dde8}
+.onsheet .tbtn:active{background:#eef2f7}
+.onsheet .tbtn:focus-visible{outline-color:#1a56db}
+.onsheet .reset{color:#c40000;border-color:#f0b4b4;background:#fff}
+.onsheet .chip span{color:#5b6b80}
+#sizer{margin:0 auto;position:relative}
+#sheet{transform-origin:0 0;position:absolute;left:0;top:0;color:#111}
+.zm #sheet{position:relative}
+/* 시트 바깥 바탕만 투명하게 (표·칸은 그대로) */
+#sheet.s9g,#sheet.skc,#sheet.sak{background:transparent!important}
+#sheet .paper{border-radius:6px;box-shadow:0 2px 14px rgba(15,23,42,.10)!important;border:1px solid #e6ebf2}
+#sheet.smh{border-radius:6px}
+.warn,input.warn,td.warn input{background:#ffd6d6!important;color:#c40000!important}
+#bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;background:#c8102e;color:#fff;font:700 18px/1.35 Pretendard,-apple-system,sans-serif;padding:12px 18px;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25)}
+#bar.show{display:block}
+#bar div+div{margin-top:4px}
+body.hasbar{padding-bottom:130px}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(4,9,20,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.dlg{background:#fff;color:#0f172a;border-radius:22px;padding:26px 22px 20px;width:min(100%,400px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.dlg p{font-size:20px;font-weight:800;line-height:1.35;margin-bottom:8px}
+.dlg small{display:block;font-size:16px;line-height:1.5;color:#55657c;margin-bottom:22px}
+.dlg .row{display:flex;gap:10px}
+.dlg .tbtn{flex:1;min-height:56px;font-size:18px;background:#eef2f7;color:#0f172a;border-color:#dbe3ee}
+.dlg .del{background:#13233f;color:#fff;border-color:#13233f}
+.dlg .del.red{background:#c8102e;border-color:#c8102e}
+
+/* ── 9G (종이 FUEL DISTRIBUTION (KG) 사진 기준) ── */
+.s9g{background:#f0f4f8;padding:20px 20px 40px}
+.s9g .paper{background:#fff;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.s9g table{border-collapse:separate;border-spacing:0;table-layout:fixed;font-family:'Times New Roman',Times,Georgia,serif;border-top:var(--bw,2px) solid #222;border-left:var(--bw,2px) solid #222}
+.s9g td{border:0;border-right:var(--bw,2px) solid #222;border-bottom:var(--bw,2px) solid #222;height:70px;padding:0 6px;text-align:center;vertical-align:middle;color:#111;font-size:22px}
+.s9g .ttl{height:52px;font-size:28px;font-weight:700;background:#e4e6e8;letter-spacing:.5px}
+.s9g .hd{height:56px;font-weight:700;font-size:21px;background:#e4e6e8}
+.s9g .tk{text-align:left;font-size:21px}
+.s9g .in{background:#c9f5c4;padding:0}
+.s9g .in input{width:100%;height:100%;min-height:66px;border:none;background:transparent;text-align:center;font:700 26px 'Segoe UI',Arial,sans-serif;color:#0f172a}
+.s9g .out{background:#fff;color:#1a56db;font:700 26px 'Segoe UI',Arial,sans-serif}
+.s9g .blank{background:#fff}
+.s9g .side{padding:4px 14px 6px;vertical-align:top}
+.s9g .side .lb{display:block;font-size:15px;line-height:1.1;letter-spacing:.3px}
+.s9g .side .val{display:block;margin-top:2px;height:38px;line-height:36px;border-bottom:var(--bw,2px) dotted #555;color:#1a56db;font:700 24px 'Segoe UI',Arial,sans-serif}
+.s9g .side.in{background:#c9f5c4}
+.s9g .side .val input{width:100%;height:36px;min-height:0;border:none;background:transparent;text-align:center;font:700 24px 'Segoe UI',Arial,sans-serif;color:#0f172a}
+.s9g .sub{margin-top:18px}
+.s9g .sub td{height:58px}
+.s9g .sub .in input{min-height:0;height:56px}
+/* 아래쪽 표 맨 아래 선은 표 자체에 그려서 어떤 폰에서도 빠지지 않게 */
+.s9g .sub{border-bottom:var(--bw,2px) solid #222}
+.s9g .sub tr:last-child td{border-bottom:0}
+.s9g .sub .hd{height:46px;font-size:18px}
+.s9g input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.s9g input::-webkit-outer-spin-button,.s9g input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* ── KC (종이 FUEL RECORD 사진 기준) ── */
+.skc{background:#f0f4f8;padding:20px 20px 40px}
+.skc .paper{background:#fff;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.skc table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:1097px;font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;border-left:var(--bw,2px) solid #222}
+.skc table.first{border-top:var(--bw,2px) solid #222}
+.skc td{border:0;border-right:var(--bw,2px) solid #222;border-bottom:var(--bw,2px) solid #222;height:80px;padding:0 8px;text-align:center;vertical-align:middle;color:#111;font-size:30px;font-weight:700}
+.skc .ttl{height:68px;font-size:38px;font-weight:800;letter-spacing:.5px}
+.skc .hd{height:88px;font-size:28px;line-height:1.1}
+.skc .tk{font-size:34px}
+.skc .sec{height:72px;font-size:26px;line-height:1.15}
+.skc .in{background:#c9f5c4;padding:0}
+.skc .in input{width:100%;height:100%;min-height:76px;border:none;background:transparent;text-align:center;font:700 32px 'Segoe UI',Arial,sans-serif;color:#0f172a}
+.skc .out{background:#fff;color:#1a56db;font:700 32px 'Segoe UI',Arial,sans-serif}
+.skc .blank{background:#fff}
+.skc .val{display:flex;align-items:center;height:100%;gap:10px;padding:0 6px}
+.skc .val .u{font-size:20px;font-weight:700;color:#111}
+.skc .val .n{flex:1;text-align:center;color:#1a56db;font:700 32px 'Segoe UI',Arial,sans-serif}
+.skc .boxes{position:relative;display:flex;height:100%}
+.skc .boxes span{display:flex;align-items:center;justify-content:center;height:100%;border-right:var(--bw,2px) solid #222;font:700 32px 'Segoe UI',Arial,sans-serif;color:#0f172a}
+.skc .boxes span:last-child{border-right:0}
+.skc .boxes.calc span{color:#1a56db}
+.skc .boxes input{position:absolute;inset:0;width:100%;height:100%;border:none;background:transparent;color:transparent;caret-color:transparent;font-size:16px;opacity:1}
+.skc .boxes input:focus{outline:3px solid #f0c041;outline-offset:-3px}
+.skc .denc{padding:0;background:#c9f5c4}
+.skc .discc{padding:0}
+.skc .gap{height:26px}
+.skc input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.skc input::-webkit-outer-spin-button,.skc input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* ── AK (종이 AIRCRAFT FUEL RECORD 사진 기준) ── */
+.sak{background:#f0f4f8;padding:20px}
+.sak .paper{background:#fff;padding:14px 14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+/* 선 굵기 고르게: 칸마다 오른쪽·아래 선만 그리고(표는 위·왼쪽), 굵기(--bw)는 화면 배율에 맞춰 기기 픽셀 정수로 맞춤 */
+.sak table{border-collapse:separate;border-spacing:0;width:966px;table-layout:fixed;border-top:var(--bw,2px) solid #222;border-left:var(--bw,2px) solid #222}
+.sak td{border:0;border-right:var(--bw,2px) solid #222;border-bottom:var(--bw,2px) solid #222;height:46px;padding:0 8px;font-size:15px;color:#222;text-align:center;vertical-align:middle;line-height:1.2}
+.sak .t{font-size:30px;font-weight:800;letter-spacing:.5px}
+.sak .brand{color:#e1251b;font-size:24px;font-weight:800;font-style:italic}
+.sak .sn{text-align:left;font-size:15px;font-weight:700}
+.sak .sn b{font-size:26px;color:#c0392b}
+.sak .lr{display:flex;justify-content:space-between;align-items:center;text-align:left}
+.sak .in{background:#c9f5c4;padding:0}
+.sak .in input{width:100%;height:100%;min-height:44px;border:none;background:transparent;text-align:center;font:700 20px 'Segoe UI',Arial,sans-serif;color:#0f172a}
+.sak .kgc{position:relative;padding:0}
+.sak .kgc input{padding-right:40px}
+.sak .kg{position:absolute;right:8px;bottom:6px;font-size:14px;font-weight:700;color:#333;pointer-events:none}
+.sak .out{position:relative;background:#fff;color:#1a56db;font-size:20px;font-weight:700;padding-right:40px}
+.sak .reg{display:flex;align-items:center;height:100%;padding-left:8px;font-weight:700}
+.sak .reg input{flex:1;min-width:0}
+.sak .rf{display:flex;align-items:center;height:100%;padding:0 10px;gap:8px}
+.sak .rf .lit{width:120px;text-align:center;color:#1a56db;font-size:20px;font-weight:700}
+.sak .rf .x{width:100px;text-align:center;font-size:15px}
+.sak .rf .sgw{width:150px;height:40px;background:#c9f5c4}
+.sak .rf .sgw input{width:100%;height:100%;min-height:36px;border:none;background:transparent;text-align:center;font:700 20px 'Segoe UI',Arial,sans-serif;color:#0f172a;-moz-appearance:textfield;appearance:textfield}
+.sak .rf .sgw input::-webkit-outer-spin-button,.sak .rf .sgw input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sak .in input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.sak .in input::-webkit-outer-spin-button,.sak .in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sak .sgw.warn,.sak .sgw input.warn{background:#ffd6d6!important}
+.sak .rf .sgl{flex:1;text-align:right;font-size:15px;line-height:1.15}
+.sak .blank{background:#fff}
+.sak .foot{display:flex;justify-content:space-between;font-size:12px;color:#333;padding:4px 6px 0}
+.sak .usgbox{margin:14px auto 0;width:240px;border-collapse:collapse}
+.sak .usgbox td{height:46px}
+
+/* ── MH (엑셀 양식 B8:T25 그대로) ── */
+.smh{background:#fff;padding:20px}
+.smh table{border-collapse:collapse;width:513px;table-layout:fixed}
+.smh td{border:1px solid #64748b;height:42px;padding:3px 6px;font-size:14px;font-weight:700;color:#0f172a;vertical-align:middle;line-height:1.2}
+.smh .lb{background:#f8fafc;text-align:left}
+.smh .hd{background:#1b365d;color:#fff;text-align:center;font-size:15px}
+.smh .wh{background:#c9f5c4;padding:0}
+.smh .ye{background:#fff59d;padding:0}
+.smh .gr{background:#fff;color:#1a56db;text-align:center;font-size:20px}
+.smh .yc{background:#fff59d;text-align:right;font-size:20px;padding-right:12px}
+.smh .pk{background:#f4cccc;text-align:center;font-size:20px}
+.smh .fx{background:#fff;text-align:center;font-size:20px}
+.smh .nt{background:#fff;font-weight:400;font-size:12.5px;color:#1e293b;white-space:pre-line;vertical-align:top;line-height:1.35}
+.smh input{width:100%;height:100%;min-height:40px;border:none;background:transparent;text-align:center;font:700 20px 'Segoe UI',Arial,sans-serif;color:#0f172a}
+.smh .tk{display:inline-block;padding:2px 6px;margin:2px 0;border:2px solid #94a3b8;border-radius:6px;cursor:pointer;background:#fff;font-weight:700}
+.smh .tk.on{background:#1b365d;color:#fff;border-color:#1b365d}
+.smh .tk.on::before{content:'✓ '}
+.smh select{width:100%;height:100%;min-height:40px;border:none;background:transparent;text-align:center;text-align-last:center;font:700 20px 'Segoe UI',Arial,sans-serif;color:#0f172a;appearance:none;-webkit-appearance:none;cursor:pointer}
+.smh .tm{display:flex;align-items:stretch;height:100%;min-height:44px}
+.smh .tm input{flex:1;min-width:0}
+.smh .now{flex:none;width:66px;border:none;border-left:1px solid #64748b;background:#1b365d;color:#fff;font:700 13px/1.15 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.smh .now:active{background:#2d5590}
+.smh .now{font-size:16px;letter-spacing:1px}
+.smh .now:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+.smh .flash{animation:fl 1.2s}
+@keyframes fl{0%{background:#ffe066}}
+
+/* ── 시니어용: 글씨 크게·진하게 (표 구조와 계산은 그대로) ── */
+.s9g td{font-size:28px;font-weight:700;color:#000}
+.s9g .ttl{font-size:36px;font-weight:800}
+.s9g .hd{font-size:24px;font-weight:800}
+.s9g .tk{font-size:24px;font-weight:800;padding-left:6px}
+.s9g .in input{font-size:36px;font-weight:800;color:#000}
+.s9g .out{font-size:36px;font-weight:800}
+.s9g .side .lb{font-size:19px;font-weight:800;color:#000}
+.s9g .side .val{height:44px;line-height:42px;font-size:32px;font-weight:800}
+.s9g .side .val input{height:42px;font-size:30px;font-weight:800}
+.s9g .sub .hd{font-size:22px}
+
+.skc td{color:#000;font-weight:800}
+.skc .ttl{font-size:42px}
+.skc .hd{font-size:30px}
+.skc .tk{font-size:36px}
+.skc .sec{font-size:30px}
+.skc .in input{font-size:38px;font-weight:800;color:#000}
+.skc .out{font-size:38px;font-weight:800}
+.skc .val .u{font-size:26px;font-weight:800;color:#000}
+.skc .val .n{font-size:38px;font-weight:800}
+.skc .boxes span{font-size:38px;font-weight:800}
+.skc .boxes.wide span{display:none}
+.skc .boxes.wide span:last-child{display:flex;flex:1;width:auto!important}
+
+.sak td{font-size:20px;font-weight:700;color:#000;height:54px}
+.sak .t{font-size:36px;font-weight:800}
+.sak .brand{font-size:28px}
+.sak .in input{font-size:27px;font-weight:800;color:#000;min-height:52px}
+.sak .out{font-size:27px;font-weight:800;padding-right:44px}
+.sak .kg{font-size:17px;font-weight:800;color:#000}
+.sak .rf .lit{width:110px;font-size:27px;font-weight:800}
+.sak .rf .x{width:96px;font-size:20px;font-weight:700}
+.sak .rf .sgw{height:46px}
+.sak .rf .sgw input{font-size:27px;font-weight:800;color:#000}
+.sak .rf .sgl{font-size:17px;font-weight:700}
+.sak .usgbox td{height:56px}
+
+.smh td{font-size:18px;font-weight:800;color:#000;height:50px}
+.smh .hd{font-size:19px;color:#fff}
+.smh input,.smh select{font-size:27px;font-weight:800;color:#000;min-height:48px}
+.smh .gr,.smh .fx{font-size:27px;font-weight:800}
+.smh .tk{font-size:15px;padding:1px 5px}
+.smh .now{font-size:18px;width:74px}
+.smh .tm{min-height:50px}
+
+#sheet input:focus{outline:3px solid #f0c041;outline-offset:-3px}
+</style>
+<div id="stage"><div id="sizer"><div id="sheet"></div></div></div>
+<div id="bar" role="alert"></div>
+<div class="modal" id="modal"><div class="dlg">
+  <p id="mtxt">입력값을 모두 지울까요?</p>
+  <small id="msub">이 항공사 시트에 적은 숫자가 모두 지워집니다.</small>
+  <div class="row"><button class="tbtn" id="mno" type="button">취소</button><button class="tbtn del" id="myes" type="button">지우기</button></div>
+</div></div>
+
+<!-- ───────── 9G 시트 ───────── -->
+<template id="t-9g">
+<div class="paper">
+<table style="width:1380px">
+<colgroup><col style="width:100px"><col style="width:170px"><col style="width:165px"><col style="width:175px"><col style="width:170px"><col style="width:173px"><col style="width:175px"><col style="width:252px"></colgroup>
+<tr><td colspan="8" class="ttl">FUEL DISTRIBUTION (KG)</td></tr>
+<tr class="hd"><td class="hd" style="text-align:left">TANK</td><td class="hd">REMAIN</td><td class="hd">B/F FUEL</td><td class="hd">UPLIFT</td><td class="hd">SUM</td><td class="hd">ADJUST</td><td class="hd">DEPART</td><td class="hd"></td></tr>
+<tr><td class="tk">LEFT</td><td class="in"><input type="number" id="l_rem"></td><td class="in"><input type="number" id="l_bf"></td><td class="out" id="l_up">0</td><td class="in"><input type="number" id="l_sum"></td><td class="blank" id="l_adj"></td><td class="blank" id="l_dep"></td><td class="side"><span class="lb">BOWSER UPLIFT</span><span class="val" id="bowser_uplift_display">0</span></td></tr>
+<tr><td class="tk">CTR</td><td class="in"><input type="number" id="c_rem"></td><td class="in"><input type="number" id="c_bf"></td><td class="out" id="c_up">0</td><td class="in"><input type="number" id="c_sum"></td><td class="blank" id="c_adj"></td><td class="blank" id="c_dep"></td><td class="side"><span class="lb">TOTAL UPLIFT</span><span class="val" id="total_uplift_display">0</span></td></tr>
+<tr><td class="tk">RIGHT</td><td class="in"><input type="number" id="r_rem"></td><td class="in"><input type="number" id="r_bf"></td><td class="out" id="r_up">0</td><td class="in"><input type="number" id="r_sum"></td><td class="blank" id="r_adj"></td><td class="blank" id="r_dep"></td><td class="side"><span class="lb">DISCREPANCY</span><span class="val" id="discrepancy_display">0</span></td></tr>
+<tr><td class="tk">TRIM</td><td class="in"><input type="number" id="t_rem"></td><td class="in"><input type="number" id="t_bf"></td><td class="out" id="t_up">0</td><td class="in"><input type="number" id="t_sum"></td><td class="blank" id="t_adj"></td><td class="blank" id="t_dep"></td><td class="side"><span class="lb">DENSITY</span><span class="val" id="density_display_top">0</span></td></tr>
+<tr><td class="tk">TOTAL</td><td class="out" id="tot_rem">0</td><td class="out" id="tot_bf">0</td><td class="out" id="tot_up">0</td><td class="out" id="tot_sum">0</td><td class="blank" id="tot_adj"></td><td class="blank" id="tot_dep"></td><td class="side in"><span class="lb">FUEL BILL NO.</span><span class="val"><input type="text" id="fuel_bill_no" data-int></span></td></tr>
+</table>
+<table class="sub" style="width:520px">
+<colgroup><col style="width:220px"><col style="width:300px"></colgroup>
+<tr><td colspan="2" class="hd">BOWSER UPLIFT CALCULATION</td></tr>
+<tr><td class="tk">GALLONS</td><td class="in"><input type="number" id="gallon" step="0.1"></td></tr>
+<tr><td class="tk">DENSITY</td><td class="in"><input type="number" id="density" step="0.001"></td></tr>
+</table>
+</div>
+</template>
+
+<!-- ───────── KC 시트 ───────── -->
+<template id="t-kc">
+<div class="paper">
+<table class="first">
+<colgroup><col style="width:243px"><col style="width:217px"><col style="width:217px"><col style="width:214px"><col style="width:206px"></colgroup>
+<tr><td colspan="5" class="ttl">FUEL RECORD</td></tr>
+<tr><td class="hd">TANKS</td><td class="hd">Pre-Fuel</td><td class="hd">Depart</td><td class="hd">Adjust ±</td><td class="hd">Adj.<br>Depart</td></tr>
+<tr><td class="tk">Left</td><td class="in"><input id="pre_left"></td><td class="in"><input id="dep_left"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="tk">Right</td><td class="in"><input id="pre_right"></td><td class="in"><input id="dep_right"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="tk">Centre</td><td class="in"><input id="pre_ctr"></td><td class="out" id="dep_ctr_display">0</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="tk">Total</td><td class="out" id="totalPre">0</td><td class="out" id="totalDep">0</td><td class="blank"></td><td class="blank"></td></tr>
+</table>
+<table>
+<colgroup><col style="width:627px"><col style="width:470px"></colgroup>
+<tr><td class="sec">Bowser Uplift</td><td class="sec">Calculated Uplift<br>Depart - Pre-Fuel</td></tr>
+<tr><td style="padding:0"><div class="val"><span class="u">Lts</span><span class="n" id="liter">0</span><span class="u">kg</span><span class="n" id="bowserKg">0</span></div></td><td style="padding:0"><div class="val"><span class="u">kg</span><span class="n" id="calcUplift">0</span></div></td></tr>
+<tr><td class="sec" style="font-size:34px">Fuel Density</td><td class="sec" style="font-size:22px">DISCREPANCY<br>(CALCULATED – BOWSER)</td></tr>
+<tr><td class="in" id="dencell"><input id="density" aria-label="Fuel Density"></td><td class="discc" id="discrepancy"><div class="boxes calc"><span style="width:88px" id="xb1"></span><span style="width:91px" id="xb2"></span><span style="width:83px" id="xb3"></span><span style="width:83px" id="xb4"></span><span style="flex:1" id="xb5"></span></div></td></tr>
+</table>
+<div class="gap"></div>
+<table class="first" style="width:670px">
+<colgroup><col style="width:450px"><col style="width:220px"></colgroup>
+<tr><td style="font-size:28px">Total QTY (USGal)</td><td class="in"><input id="usgal"></td></tr>
+</table>
+<div class="gap"></div>
+<table class="first" style="width:460px">
+<colgroup><col style="width:243px"><col style="width:217px"></colgroup>
+<tr><td class="tk" style="font-size:28px">FWD</td><td class="in"><input id="fwd"></td></tr>
+<tr><td class="tk" style="font-size:28px">AFT 1</td><td class="in"><input id="aft1"></td></tr>
+<tr><td class="tk" style="font-size:28px">AFT 2</td><td class="in"><input id="aft2"></td></tr>
+<tr><td class="tk" style="font-size:28px">CTR</td><td class="in"><input id="ctrtank"></td></tr>
+</table>
+</div>
+</template>
+
+<!-- ───────── AK 시트 ───────── -->
+<template id="t-ak">
+<div class="paper">
+<table>
+<colgroup><col style="width:130px"><col style="width:178px"><col style="width:158px"><col style="width:161px"><col style="width:170px"><col style="width:169px"></colgroup>
+<tr><td rowspan="2" class="brand">AirAsia</td><td colspan="3" rowspan="2" class="t">AIRCRAFT FUEL RECORD</td><td>A/C TYPE</td><td>A/C REGISTRATION</td></tr>
+<tr><td class="blank"></td><td class="blank" style="text-align:left;font-weight:700">9M-</td></tr>
+<tr><td colspan="2">PILOT NAME</td><td>FLIGHT NO.</td><td>STATION</td><td>A/C TAKE OFF WT +</td><td style="font-size:17px">MIN. SECTOR FUEL +</td></tr>
+<tr><td colspan="2" class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank kgc"><span class="kg">KG</span></td><td class="blank kgc"><span class="kg">KG</span></td></tr>
+<tr><td class="lr" style="display:table-cell">FUEL PROVIDER:</td><td class="blank"></td><td>LH TANK</td><td>CTR/TRIM TANK</td><td>RH TANK</td><td>TOTAL</td></tr>
+<tr><td colspan="2"><div class="lr"><span>ARRIVAL FUEL</span><span>FROM GAUGE</span></div></td><td class="in"><input id="lh"></td><td class="in"><input id="ctr"></td><td class="in"><input id="rh"></td><td class="out"><span id="arrivalTotal">0</span><span class="kg">KG</span></td></tr>
+<tr><td colspan="2">REFUEL / DEFUEL</td><td colspan="3" style="padding:0"><div class="rf"><span class="lit" id="litresDisplay">0</span><span class="x">LITRES&nbsp;&nbsp;&nbsp;X</span><span class="sgw"><input id="sg" type="number" step="0.0001"></span><span class="sgl">SPECIFIC<br>GRAVITY</span></div></td><td class="out"><span id="uplift">0</span><span class="kg">KG</span></td></tr>
+<tr><td colspan="2"><div class="lr"><span>DEPARTURE FUEL</span><span>(CALC)</span></div></td><td colspan="3">ADD ARRIVAL FUEL (KG) TO FUEL UPLIFT (KG)</td><td class="out"><span id="depCalc">0</span><span class="kg">KG</span></td></tr>
+<tr><td colspan="2"><div class="lr"><span>DEPARTURE FUEL</span><span>FROM GAUGE</span></div></td><td class="in"><input id="dlh"></td><td class="in"><input id="dctr"></td><td class="in"><input id="drh"></td><td class="out"><span id="depGauge">0</span><span class="kg">KG</span></td></tr>
+<tr><td colspan="2" style="text-align:left">DISCREPANCY</td><td colspan="3">DEPARTURE (CALC) TO DEPARTURE (GAUGE)</td><td class="out" id="disc"><span id="discv">0</span><span class="kg">KG</span></td></tr>
+</table>
+<div class="foot"><span></span><span>MAA/ENGG/F/505 Rev.00</span></div>
+</div>
+<table class="usgbox"><tr><td class="in" style="width:160px"><input id="usg" type="number"></td><td style="width:80px;font-size:18px;font-weight:700;background:#fff">USG</td></tr></table>
+</template>
+
+<!-- ───────── MH 시트 (GROUND ENGINEER / REFUELLER 흰 칸만) ───────── -->
+<template id="t-mh">
+<table>
+<colgroup><col style="width:82px"><col style="width:64px"><col style="width:96px"><col style="width:36px"><col style="width:64px"><col style="width:64px"><col style="width:64px"><col style="width:43px"></colgroup>
+<tr><td colspan="3" style="text-align:center;font-size:22px;color:#1b365d;background:#fff;height:58px">malaysia airlines</td><td colspan="5" style="text-align:center;font-size:19px;background:#fff">AIRCRAFT FUEL RECORD</td></tr>
+<tr><td colspan="8" class="hd">GROUND ENGINEER / REFUELLER</td></tr>
+<tr><td colspan="3" class="lb">7.  TOTAL FUEL BEFORE FUELLING (kg)</td><td colspan="5" class="wh"><input id="mh_f7"></td></tr>
+<tr><td colspan="3" class="lb">8.  UPLIFT (kg) (F12)</td><td colspan="5" class="gr" id="mh_f8">0</td></tr>
+<tr><td colspan="3" class="lb">9.  DEPARTURE (kg) (F7 + F8)</td><td colspan="5" class="gr" id="mh_f9">0</td></tr>
+<tr><td colspan="3" class="lb">10. UPLIFT (TICK BELOW)  [<span class="tk" data-u="L">LITERS</span> / <span class="tk" data-u="USG">USG</span> / <span class="tk" data-u="IMPG">IMPG</span>]<input id="mh_unit" data-text value="USG" style="display:none"></td><td colspan="5" class="wh"><input id="mh_f10"></td></tr>
+<tr><td colspan="3" class="lb">11. S.G. / DENSITY (kg/L)</td><td colspan="5" class="wh" id="mh_sgcell"><input id="mh_f11"></td></tr>
+<tr><td colspan="3" class="lb">12. BOWSER UPLIFT (kg) (F10 x F11)</td><td colspan="5" class="gr" id="mh_f12">0</td></tr>
+<tr><td colspan="8" style="background:#e2e8f0;text-align:center;font-size:12px">FUELLING CARRIED OUT IN ACCORDANCE WITH FUELLING INSTRUCTIONS BY</td></tr>
+<tr><td colspan="3" class="lb">13. NAME:</td><td colspan="5" class="wh"><input id="mh_name" data-text></td></tr>
+<tr><td colspan="3" class="lb">14. TIME START:</td><td colspan="4" class="wh"><div class="tm"><input id="mh_tstart"><button type="button" class="now" id="btn_start" data-for="mh_tstart" data-name="14. TIME START">UTC</button></div></td><td class="lb" style="text-align:center">Hrs</td></tr>
+<tr><td colspan="3" class="lb">15. TIME COMPLETED:</td><td colspan="4" class="wh"><div class="tm"><input id="mh_tend"><button type="button" class="now" id="btn_end" data-for="mh_tend" data-name="15. TIME COMPLETED">UTC</button></div></td><td class="lb" style="text-align:center">Hrs</td></tr>
+<tr><td colspan="3" class="lb">16. FUEL TYPE:</td><td colspan="5" class="fx">JET A-1</td></tr>
+<tr><td colspan="3" class="lb">17. FUEL SUPPLIER CODE:</td><td colspan="5" class="wh"><input id="mh_supp" data-text></td></tr>
+<tr><td colspan="3" class="lb">18. RECEIPT NO.:</td><td colspan="5" class="wh"><input id="mh_rcpt" data-int></td></tr>
+</table>
+</template>
+
+
+<script>
+{
+/* ===== 공통 설정 ===== */
+const CONV = 3.78541;          // USG → 리터 (전 항공사 통일)
+const TOL = 3;                 // Discrepancy 경고 기준 (%)
+const SG_MIN = 0.7, SG_MAX = 0.8;  // 비중 허용 범위
+
+const $ = id => document.getElementById(id);
+const v = id => { const e = $(id); if (!e) return 0; const x = parseFloat(String(e.value).replace(/,/g, '')); return isNaN(x) ? 0 : x; };
+const r2 = x => Math.round(x * 100) / 100;
+const loc = x => r2(x).toLocaleString('en-US');
+
+/* ===== 항공사 목록 =====
+   새 항공사 추가: <template id="t-코드">에 표를 넣고, 아래에 한 항목 추가.
+   w = 표 원래 폭(px), calc() = 계산 후 {base, disc, ready, discEl, sgEl} 반환 */
+const SHEETS = [
+  { code: '9G', id: '9g', ver: '2', w: 1448, calc() {
+      const T = { rem: 0, bf: 0, up: 0, sum: 0 };
+      ['l', 'c', 'r', 't'].forEach(t => {
+        const rem = v(t + '_rem'), bf = v(t + '_bf'), sum = v(t + '_sum');
+        const up = r2(sum - bf);
+        $(t + '_up').innerText = ($(t + '_sum').value === '' && $(t + '_bf').value === '') ? '' : loc(up);
+        T.rem += rem; T.bf += bf; T.up += up; T.sum += sum;
+      });
+      ['rem', 'bf', 'up', 'sum'].forEach(k => $('tot_' + k).innerText = loc(T[k]));
+      $('total_uplift_display').innerText = loc(T.up);
+      const den = v('density');
+      $('density_display_top').innerText = $('density').value || 0;
+      const bowser = Math.round(v('gallon') * den * CONV);
+      $('bowser_uplift_display').innerText = loc(bowser);
+      const disc = r2(bowser - T.up);
+      $('discrepancy_display').innerText = loc(disc);
+      return { base: bowser, disc, ready: bowser > 0 && T.sum > 0, discEl: $('discrepancy_display'), sgEl: $('density') };
+  }},
+  { code: 'KC', id: 'kc', ver: '2', w: 1165, calc() {
+      const d2 = v('fwd') + v('aft1') + v('aft2') + v('ctrtank');
+      $('dep_ctr_display').innerHTML = loc(d2);
+      const totalPre = v('pre_left') + v('pre_ctr') + v('pre_right');
+      const totalDep = v('dep_left') + d2 + v('dep_right');
+      $('totalPre').innerHTML = loc(totalPre);
+      $('totalDep').innerHTML = loc(totalDep);
+      /* 밀도: 0.7935처럼 입력, 소수점 없이 7935만 입력해도 0.7935로 계산 */
+      const raw = $('density').value.trim().replace(/,/g, '');
+      const den = raw === '' ? 0 : (raw.includes('.') ? (parseFloat(raw) || 0) : (parseFloat('0.' + raw) || 0));
+      const litres = v('usgal') * CONV;
+      const bowser = Math.round(litres * den);
+      const uplift = totalDep - totalPre;
+      const disc = uplift - bowser;
+      $('liter').innerHTML = Math.round(litres).toLocaleString('en-US');
+      $('bowserKg').innerHTML = bowser.toLocaleString('en-US');
+      $('calcUplift').innerHTML = loc(uplift);
+      /* 오차: 칸 오른쪽부터 한 칸에 한 글자 (예: [ ][−][3][8][7]) */
+      const ds = (disc < 0 ? '−' : '') + String(Math.abs(Math.round(disc)));
+      const ch = ds.length <= 5 ? Array(5 - ds.length).fill('').concat(ds.split('')) : ['', '', '', '', ds];
+      ['xb1', 'xb2', 'xb3', 'xb4', 'xb5'].forEach((id, i) => $(id).textContent = ch[i]);
+      $('xb5').parentElement.classList.toggle('wide', ds.length > 5);
+      return { base: bowser, disc, ready: bowser > 0 && totalDep > 0, discEl: $('discrepancy'), sgEl: $('dencell'), sgVal: raw === '' ? null : den };
+  }},
+  { code: 'AK', id: 'ak', ver: '3', w: 1034, calc() {
+      const arrival = v('lh') + v('ctr') + v('rh');
+      const litres = v('usg') * CONV;
+      const uplift = litres * v('sg');
+      const depCalc = arrival + uplift;
+      const depGauge = v('dlh') + v('dctr') + v('drh');
+      const disc = depCalc - depGauge;
+      $('arrivalTotal').innerText = arrival.toFixed(0);
+      $('litresDisplay').innerText = litres.toFixed(0);
+      $('uplift').innerText = uplift.toFixed(0);
+      $('depCalc').innerText = depCalc.toFixed(0);
+      $('depGauge').innerText = depGauge.toFixed(0);
+      $('discv').innerText = disc.toFixed(0);
+      return { base: uplift, disc, ready: uplift > 0 && depGauge > 0, discEl: $('disc'), sgEl: $('sg') };
+  }},
+
+];
+/* MH: 엑셀 계산식 그대로 (E14=E18, E15=E13+E14, E18=E16*E17). 10번 단위 기본 USG (×3.78541), LITERS ×1, IMPG ×4.54609 — 바꿀 때 확인 창
+   시간 버튼: 시작 시간이 있어야 종료 버튼이 켜짐, 이미 적힌 시간은 확인 후에만 바뀜 */
+const UNIT = { L: [1, 'LITERS'], USG: [CONV, 'USG'], IMPG: [4.54609, 'IMPG'] };
+SHEETS.push({ code: 'MH', id: 'mh', ver: '4', w: 553, calc() {
+  const u = UNIT[$('mh_unit').value] ? $('mh_unit').value : 'USG';
+  sheet.querySelectorAll('.smh .tk').forEach(t => t.classList.toggle('on', t.dataset.u === u));
+  const f12 = v('mh_f10') * UNIT[u][0] * v('mh_f11');
+  const f8 = f12, f9 = v('mh_f7') + f8;
+  const R = x => Math.round(x).toLocaleString('en-US');
+  $('mh_f12').innerText = R(f12); $('mh_f8').innerText = R(f8); $('mh_f9').innerText = R(f9);
+  $('btn_end').disabled = $('mh_tstart').value.trim() === '';
+  return { base: 0, disc: 0, ready: false, sgEl: $('mh_sgcell') };
+}});
+const BY = {}; SHEETS.forEach(s => BY[s.id] = s);
+
+/* ===== 저장 ===== */
+const KEY = 'stxfuel.v1.';
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } },
+  set(k, val) { try { localStorage.setItem(KEY + k, JSON.stringify(val)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(KEY + k); } catch (e) {} }
+};
+
+const sheet = $('sheet'), sizer = $('sizer'), stage = $('stage'), bar = $('bar');
+let cur = null;
+let zoom = parseFloat(store.get('zoom')) || 1;
+
+/* 홈 카드 */
+$('grid').style.setProperty('--n', Math.min(SHEETS.length, 5));
+store.del('sheet.d7');
+const NAMES = { '9g': 'Fuel Distribution', kc: 'Fuel Record', ak: 'Aircraft Fuel Record', mh: 'Aircraft Fuel Record' };
+const GO = '<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>';
+function hasData(sh) { const d = store.get('sheet.' + sh.id + (sh.ver || '')); return Array.isArray(d) && d.some(x => x != null && String(x).trim() !== '' && !(sh.id === 'mh' && x === 'USG')); }
+function cards() {
+  $('grid').innerHTML = SHEETS.map(sh => `<button class="card${hasData(sh) ? ' saved' : ''}" type="button" data-id="${sh.id}"><span class="code">${sh.code}</span>${GO}<span><span class="st">작성 중</span><span class="name" style="display:block;margin-top:4px">${NAMES[sh.id] || ''}</span></span></button>`).join('');
+}
+cards();
+
+$('grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) location.hash = 'fuel-' + b.dataset.id; });
+
+const inputs = () => [...sheet.querySelectorAll('input,select')];
+
+function openSheet(id) {
+  cur = BY[id];
+  sheet.className = 's' + id;
+  sheet.style.width = cur.w + 'px';
+  sheet.innerHTML = $('t-' + id).innerHTML;
+  inputs().forEach(el => {
+    if (el.readOnly) { el.tabIndex = -1; return; }
+    if (!el.hasAttribute('data-text')) el.setAttribute('inputmode', el.hasAttribute('data-int') ? 'numeric' : 'decimal');
+    el.setAttribute('autocomplete', 'off');
+    el.setAttribute('enterkeyhint', 'next');
+  });
+  const saved = store.get('sheet.' + id + (cur.ver || ''));
+  if (Array.isArray(saved)) inputs().forEach((el, i) => { if (!el.readOnly && saved[i] != null) el.value = saved[i]; });
+  document.body.classList.add('onsheet');
+  $('chipcode').textContent = cur.code; $('chipname').textContent = NAMES[cur.id] || '';
+  document.title = cur.code + ' Fuel · STX';
+  run(); fit(); window.scrollTo(0, 0);
+}
+
+function goHome() {
+  cur = null; sheet.innerHTML = '';
+  document.body.classList.remove('onsheet', 'hasbar');
+  bar.className = ''; document.title = 'STX Fuel Sheets';
+  cards(); window.scrollTo(0, 0);
+}
+
+function save() { if (cur) store.set('sheet.' + cur.id + (cur.ver || ''), inputs().map(el => el.readOnly ? null : el.value)); }
+
+/* 계산 + 경고 */
+function run() {
+  if (!cur) return;
+  sheet.querySelectorAll('.warn').forEach(el => el.classList.remove('warn'));
+  const res = cur.calc();
+  const msgs = [];
+  if (res.ready && res.base > 0) {
+    const pct = Math.abs(res.disc) / res.base * 100;
+    if (pct > TOL) { res.discEl.classList.add('warn'); msgs.push(`⚠ DISCREPANCY ${pct.toFixed(1)}% (${loc(res.disc)} kg) · 허용 ${TOL}% 초과`); }
+  }
+  (res.extra || []).forEach(x => { x.el.classList.add('warn'); msgs.push(x.msg); });
+  const sgInput = res.sgEl.tagName === 'INPUT' ? res.sgEl : res.sgEl.querySelector('input');
+  const sgRaw = sgInput.value.trim();
+  if (sgRaw !== '') {
+    const sg = res.sgVal != null ? res.sgVal : parseFloat(sgRaw);
+    if (isNaN(sg) || sg < SG_MIN || sg > SG_MAX) { res.sgEl.classList.add('warn'); msgs.push(`⚠ 비중(SG) ${sgRaw} · 허용 범위 ${SG_MIN.toFixed(3)} ~ ${SG_MAX.toFixed(3)} 밖`); }
+  }
+  bar.innerHTML = msgs.map(m => `<div>${m.replace(/[<>&]/g, '')}</div>`).join('');
+  bar.className = msgs.length ? 'show' : '';
+  document.body.classList.toggle('hasbar', msgs.length > 0);
+}
+
+sheet.addEventListener('input', () => { run(); save(); });
+sheet.addEventListener('click', e => {
+  const tk = e.target.closest('.tk');
+  if (tk && $('mh_unit')) {
+    const h = $('mh_unit'), to = tk.dataset.u;
+    if (to === h.value) return;
+    ask(`10번 단위를 ${UNIT[to][1]}(으)로 바꿀까요?`, `지금은 ${UNIT[h.value] ? UNIT[h.value][1] : 'USG'} 기준으로 계산하고 있어요.`, '바꾸기', () => { h.value = to; run(); save(); });
+    return;
+  }
+  const b = e.target.closest('.now'); if (!b || b.disabled) return;
+  const el = $(b.dataset.for);
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const t = p(d.getUTCHours()) + p(d.getUTCMinutes());
+  const put = () => { el.value = t; run(); save(); el.parentElement.classList.remove('flash'); void el.offsetWidth; el.parentElement.classList.add('flash'); };
+  if (el.value.trim() !== '') ask(`${b.dataset.name}에 이미 ${el.value} 가 적혀 있어요.`, `지금 시간(${t} UTC)으로 바꿀까요?`, '바꾸기', put);
+  else put();
+});
+sheet.addEventListener('change', e => { if (e.target.tagName === 'SELECT') { run(); save(); } });
+sheet.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+  e.preventDefault();
+  const list = inputs().filter(el => !el.readOnly && el.offsetParent !== null);
+  const nx = list[list.indexOf(e.target) + 1];
+  if (nx) nx.focus(); else e.target.blur();
+});
+
+/* 화면 폭에 맞춰 표 크기 조절 (표 모양은 그대로) */
+/* CSS zoom이 되면 zoom으로 확대 (선이 고르게 그려짐), 안 되면 transform */
+const ZOOM_OK = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('zoom', '2');
+if (ZOOM_OK) document.body.classList.add('zm');
+/* 아이폰: 입력칸 누를 때 화면이 저절로 확대되는 것 방지 (손가락 확대는 그대로 가능) */
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  const vp = document.querySelector('meta[name=viewport]');
+  if (vp) vp.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1');
+}
+function fit() {
+  if (!cur) return;
+  const avail = Math.max(stage.clientWidth - 12, 200);
+  const s = Math.min(avail / cur.w, 1.6) * zoom;
+  if (ZOOM_OK) {
+    sheet.style.zoom = s;
+    sizer.style.width = (cur.w * s) + 'px';
+    sizer.style.height = 'auto';
+  } else {
+    sheet.style.transform = `scale(${s})`;
+    sizer.style.width = (cur.w * s) + 'px';
+    sizer.style.height = (sheet.offsetHeight * s) + 'px';
+  }
+  /* 선 굵기: 원래 2px → 이 배율에서 기기 픽셀 정수 개로 반올림 (모든 선이 같은 굵기) */
+  const k = s * (window.devicePixelRatio || 1);
+  const n = Math.max(1, Math.round(2 * k));
+  sheet.style.setProperty('--bw', ((n + 0.02) / k).toFixed(4) + 'px');
+  $('zlbl').textContent = Math.round(zoom * 100) + '%';
+}
+const ro = new ResizeObserver(() => fit());
+ro.observe(stage); ro.observe(sheet);
+window.addEventListener('orientationchange', () => setTimeout(fit, 250));
+
+function setZoom(z) { zoom = Math.min(2.5, Math.max(0.6, Math.round(z * 100) / 100)); store.set('zoom', zoom); fit(); }
+$('zin').onclick = () => setZoom(zoom + 0.15);
+$('zout').onclick = () => setZoom(zoom - 0.15);
+$('zlbl').onclick = () => setZoom(1);
+
+/* 초기화 */
+const modal = $('modal');
+let onYes = null;
+function ask(title, sub, yes, fn) { $('mtxt').textContent = title; $('msub').textContent = sub; $('myes').textContent = yes; $('myes').classList.toggle('red', yes === '지우기'); onYes = fn; modal.classList.add('show'); $('mno').focus(); }
+$('reset').onclick = () => { if (!cur) return; ask(cur.code + ' 입력값을 모두 지울까요?', '이 항공사 시트에 적은 숫자가 모두 지워집니다.', '지우기', () => { store.del('sheet.' + cur.id + (cur.ver || '')); openSheet(cur.id); }); };
+$('mno').onclick = () => modal.classList.remove('show');
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('show'); });
+$('myes').onclick = () => { modal.classList.remove('show'); if (cur && onYes) onYes(); onYes = null; };
+
+/* 화면 전환 (#fuel-9g 등) */
+$('back').onclick = () => { if (location.hash && location.hash !== '#home') location.hash = 'home'; else goHome(); };
+function route() {
+  const m = /^#fuel-([a-z0-9]+)$/.exec(location.hash);
+  if (m && BY[m[1]]) openSheet(m[1]); else goHome();
+}
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+<script>
+/* 오프라인 저장 (인터넷이 없어도 열리게) */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
