@@ -280,14 +280,31 @@ body.hasbar{padding-bottom:130px}
 .sak .rf .sgw input{font-size:27px;font-weight:800;color:#000}
 .sak .rf .sgl{font-size:17px;font-weight:700}
 .sak .usgbox td{height:56px}
+.sak .extra{margin:14px 14px 0;width:966px}
+.sak .extra td{height:56px;font-size:20px;font-weight:800}
+.sak .extra .hd{height:44px;background:#f1f4f8;font-size:17px}
+.sak td.ctrsum{padding:0 8px}
 
 .smh td{font-size:18px;font-weight:800;color:#000;height:50px}
 .smh .hd{font-size:19px;color:#fff}
 .smh input,.smh select{font-size:27px;font-weight:800;color:#000;min-height:48px}
-.smh .gr,.smh .fx{font-size:27px;font-weight:800}
+.smh .gr,.smh .fx,.smh .pk{font-size:27px;font-weight:800}
 .smh .tk{font-size:15px;padding:1px 5px}
 .smh .now{font-size:18px;width:74px}
 .smh .tm{min-height:50px}
+.smh td.typ{height:42px;padding:4px 8px;background:#fff;font-size:14px;font-weight:700;color:#334155}
+.smh .typ .tl{display:block;margin:2px 0 6px}
+.smh .typ .tl small{margin-left:8px;font-size:13px;font-weight:600;color:#64748b}
+.smh .tys{display:flex;gap:6px}
+.smh .tks{display:flex;gap:4px;margin-top:5px}
+.smh .tks .tk{flex:1;margin:0;text-align:center;padding:2px 2px;font-size:14px}
+.smh .tk.on::before{content:'✓'}
+.smh td.ck{height:40px;background:#fff7e0;color:#7a5200;font-size:16px;font-weight:800;text-align:left;padding-left:10px}
+.smh td.ck span{font-size:14px;font-weight:600;color:#946b14}
+.smh .tys .ty{flex:1;margin:0;text-align:center;padding:5px 4px}
+.smh .ty i{font-style:normal;font-weight:700;font-size:13px;opacity:.85}
+.smh .ty{display:inline-block;margin-right:6px;padding:3px 10px;border:1.5px solid #cbd5e1;border-radius:999px;font-size:14px;font-weight:800;color:#334155;cursor:pointer;background:#fff}
+.smh .ty.on{background:#1b365d;border-color:#1b365d;color:#fff}
 
 #sheet input:focus{outline:3px solid #f0c041;outline-offset:-3px}
 </style>
@@ -369,12 +386,16 @@ body.hasbar{padding-bottom:130px}
 <tr><td colspan="2"><div class="lr"><span>ARRIVAL FUEL</span><span>FROM GAUGE</span></div></td><td class="in"><input id="lh"></td><td class="in"><input id="ctr"></td><td class="in"><input id="rh"></td><td class="out"><span id="arrivalTotal">0</span><span class="kg">KG</span></td></tr>
 <tr><td colspan="2">REFUEL / DEFUEL</td><td colspan="3" style="padding:0"><div class="rf"><span class="lit" id="litresDisplay">0</span><span class="x">LITRES&nbsp;&nbsp;&nbsp;X</span><span class="sgw"><input id="sg" type="number" step="0.0001"></span><span class="sgl">SPECIFIC<br>GRAVITY</span></div></td><td class="out"><span id="uplift">0</span><span class="kg">KG</span></td></tr>
 <tr><td colspan="2"><div class="lr"><span>DEPARTURE FUEL</span><span>(CALC)</span></div></td><td colspan="3">ADD ARRIVAL FUEL (KG) TO FUEL UPLIFT (KG)</td><td class="out"><span id="depCalc">0</span><span class="kg">KG</span></td></tr>
-<tr><td colspan="2"><div class="lr"><span>DEPARTURE FUEL</span><span>FROM GAUGE</span></div></td><td class="in"><input id="dlh"></td><td class="in"><input id="dctr"></td><td class="in"><input id="drh"></td><td class="out"><span id="depGauge">0</span><span class="kg">KG</span></td></tr>
+<tr><td colspan="2"><div class="lr"><span>DEPARTURE FUEL</span><span>FROM GAUGE</span></div></td><td class="in"><input id="dlh"></td><td class="out ctrsum" id="dctr">0</td><td class="in"><input id="drh"></td><td class="out"><span id="depGauge">0</span><span class="kg">KG</span></td></tr>
 <tr><td colspan="2" style="text-align:left">DISCREPANCY</td><td colspan="3">DEPARTURE (CALC) TO DEPARTURE (GAUGE)</td><td class="out" id="disc"><span id="discv">0</span><span class="kg">KG</span></td></tr>
 </table>
 <div class="foot"><span></span><span>MAA/ENGG/F/505 Rev.00</span></div>
 </div>
-<table class="usgbox"><tr><td class="in" style="width:160px"><input id="usg" type="number"></td><td style="width:80px;font-size:18px;font-weight:700;background:#fff">USG</td></tr></table>
+<table class="extra">
+<colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup>
+<tr><td class="hd">USG</td><td class="hd">CTR</td><td class="hd">AFT1</td><td class="hd">AFT2</td></tr>
+<tr><td class="in"><input id="usg" type="number"></td><td class="in"><input id="d_ctr"></td><td class="in"><input id="d_aft1"></td><td class="in"><input id="d_aft2"></td></tr>
+</table>
 </template>
 
 <!-- ───────── MH 시트 (GROUND ENGINEER / REFUELLER 흰 칸만) ───────── -->
@@ -382,13 +403,18 @@ body.hasbar{padding-bottom:130px}
 <table>
 <colgroup><col style="width:82px"><col style="width:64px"><col style="width:96px"><col style="width:36px"><col style="width:64px"><col style="width:64px"><col style="width:64px"><col style="width:43px"></colgroup>
 <tr><td colspan="3" style="text-align:center;font-size:22px;color:#1b365d;background:#fff;height:58px">malaysia airlines</td><td colspan="5" style="text-align:center;font-size:19px;background:#fff">AIRCRAFT FUEL RECORD</td></tr>
+<tr><td colspan="8" class="typ"><span class="tl">1. AIRCRAFT TYPE<small>기종별 DISCREPANCY 허용 범위</small></span><span class="tys"><span class="ty" data-t="B737">B737 <i>±300 kg</i></span><span class="ty" data-t="A330">A330 <i>±1,000 kg</i></span><span class="ty" data-t="A350">A350 <i>±2,000 kg</i></span></span><input id="mh_type" data-text value="A330" style="display:none"></td></tr>
 <tr><td colspan="8" class="hd">GROUND ENGINEER / REFUELLER</td></tr>
 <tr><td colspan="3" class="lb">7.  TOTAL FUEL BEFORE FUELLING (kg)</td><td colspan="5" class="wh"><input id="mh_f7"></td></tr>
-<tr><td colspan="3" class="lb">8.  UPLIFT (kg) (F12)</td><td colspan="5" class="gr" id="mh_f8">0</td></tr>
-<tr><td colspan="3" class="lb">9.  DEPARTURE (kg) (F7 + F8)</td><td colspan="5" class="gr" id="mh_f9">0</td></tr>
-<tr><td colspan="3" class="lb">10. UPLIFT (TICK BELOW)  [<span class="tk" data-u="L">LITERS</span> / <span class="tk" data-u="USG">USG</span> / <span class="tk" data-u="IMPG">IMPG</span>]<input id="mh_unit" data-text value="USG" style="display:none"></td><td colspan="5" class="wh"><input id="mh_f10"></td></tr>
+<tr><td colspan="3" class="lb">8.  UPLIFT (kg)</td><td colspan="5" class="gr" id="mh_f8">0</td></tr>
+<tr><td colspan="3" class="lb">9.  DEPARTURE (kg)</td><td colspan="5" class="gr" id="mh_f9">0</td></tr>
+<tr><td colspan="3" class="lb">10. UPLIFT<span class="tks"><span class="tk" data-u="L">LITERS</span><span class="tk" data-u="USG">USG</span><span class="tk" data-u="IMPG">IMPG</span></span><input id="mh_unit" data-text value="USG" style="display:none"></td><td colspan="5" class="wh"><input id="mh_f10"></td></tr>
 <tr><td colspan="3" class="lb">11. S.G. / DENSITY (kg/L)</td><td colspan="5" class="wh" id="mh_sgcell"><input id="mh_f11"></td></tr>
-<tr><td colspan="3" class="lb">12. BOWSER UPLIFT (kg) (F10 x F11)</td><td colspan="5" class="gr" id="mh_f12">0</td></tr>
+<tr><td colspan="3" class="lb">12. BOWSER UPLIFT (kg)</td><td colspan="5" class="gr" id="mh_f12">0</td></tr>
+<tr><td colspan="8" style="border:none;height:14px;background:#fff"></td></tr>
+<tr><td colspan="8" class="ck">DISCREPANCY 확인용 - 조종사 기입</td></tr>
+<tr><td colspan="3" class="lb">21. DEPARTURE(KG)-GAUGE</td><td colspan="5" class="wh"><input id="mh_f21"></td></tr>
+<tr><td colspan="3" class="lb">26. UPLIFT DISCREPANCY (kg)</td><td colspan="5" class="pk" id="mh_f26">0</td></tr>
 </table>
 </template>
 
@@ -451,12 +477,15 @@ const SHEETS = [
       $('xb5').parentElement.classList.toggle('wide', ds.length > 5);
       return { base: bowser, disc, ready: bowser > 0 && totalDep > 0, discEl: $('discrepancy'), sgEl: $('dencell'), sgVal: raw === '' ? null : den };
   }},
-  { code: 'AK', id: 'ak', ver: '3', w: 1034, calc() {
+  { code: 'AK', id: 'ak', ver: '5', w: 1034, calc() {
+      /* 출발 CTR/TRIM TANK = 아래 CTR + AFT 1 + AFT 2 합계 (도착은 직접 입력) */
+      const dctr = v('d_ctr') + v('d_aft1') + v('d_aft2');
+      $('dctr').innerText = dctr.toFixed(0);
       const arrival = v('lh') + v('ctr') + v('rh');
       const litres = v('usg') * CONV;
       const uplift = litres * v('sg');
       const depCalc = arrival + uplift;
-      const depGauge = v('dlh') + v('dctr') + v('drh');
+      const depGauge = v('dlh') + dctr + v('drh');
       const disc = depCalc - depGauge;
       $('arrivalTotal').innerText = arrival.toFixed(0);
       $('litresDisplay').innerText = litres.toFixed(0);
@@ -471,14 +500,22 @@ const SHEETS = [
 /* MH: 엑셀 계산식 그대로 (E14=E18, E15=E13+E14, E18=E16*E17). 10번 단위 기본 USG (×3.78541), LITERS ×1, IMPG ×4.54609 — 바꿀 때 확인 창
    시간 버튼: 시작 시간이 있어야 종료 버튼이 켜짐, 이미 적힌 시간은 확인 후에만 바뀜 */
 const UNIT = { L: [1, 'LITERS'], USG: [CONV, 'USG'], IMPG: [4.54609, 'IMPG'] };
-SHEETS.push({ code: 'MH', id: 'mh', ver: '5', w: 553, calc() {
+/* 양식 MANDATORY NOTE 기준: B737 300kg, A330 1,000kg, A350 2,000kg */
+const MH_LIMIT = { B737: 300, A330: 1000, A350: 2000 };
+SHEETS.push({ code: 'MH', id: 'mh', ver: '9', w: 553, calc() {
   const u = UNIT[$('mh_unit').value] ? $('mh_unit').value : 'USG';
   sheet.querySelectorAll('.smh .tk').forEach(t => t.classList.toggle('on', t.dataset.u === u));
   const f12 = v('mh_f10') * UNIT[u][0] * v('mh_f11');
   const f8 = f12, f9 = v('mh_f7') + f8;
   const R = x => Math.round(x).toLocaleString('en-US');
   $('mh_f12').innerText = R(f12); $('mh_f8').innerText = R(f8); $('mh_f9').innerText = R(f9);
-  return { base: 0, disc: 0, ready: false, sgEl: $('mh_sgcell') };
+  const f21 = v('mh_f21'), f26 = f21 - f9;
+  $('mh_f26').innerText = R(f26);
+  const type = MH_LIMIT[$('mh_type').value] ? $('mh_type').value : 'A330', lim = MH_LIMIT[type];
+  sheet.querySelectorAll('.smh .ty').forEach(t => t.classList.toggle('on', t.dataset.t === type));
+  const extra = [];
+  if (f12 > 0 && f21 > 0 && Math.abs(f26) > lim) extra.push({ el: $('mh_f26'), msg: `⚠ UPLIFT DISCREPANCY ${R(f26)} kg · ${type} 기준 ${lim.toLocaleString('en-US')} kg 초과 (MAGNASTICK 점검)` });
+  return { base: f12, disc: Math.round(f26), ready: f12 > 0 && f21 > 0, discEl: $('mh_f26'), sgEl: $('mh_sgcell'), extra };
 }});
 const BY = {}; SHEETS.forEach(s => BY[s.id] = s);
 
@@ -561,6 +598,8 @@ function run() {
 
 sheet.addEventListener('input', () => { run(); save(); });
 sheet.addEventListener('click', e => {
+  const ty = e.target.closest('.ty');
+  if (ty && $('mh_type')) { $('mh_type').value = ty.dataset.t; run(); save(); return; }
   const tk = e.target.closest('.tk');
   if (tk && $('mh_unit')) {
     const h = $('mh_unit'), to = tk.dataset.u;
