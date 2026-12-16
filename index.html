@@ -179,6 +179,14 @@ body.hasbar{padding-bottom:130px}
 .skc .denc{padding:0;background:#c9f5c4}
 .skc .discc{padding:0}
 .skc .gap{height:26px}
+.skc .kx{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;margin-top:22px}
+.skc .kusg{width:320px}
+.skc .ktank{width:737px}
+.skc .kx td{height:76px}
+.skc .kx .khd{height:54px;background:#1b2a44;color:#fff;font-size:24px;letter-spacing:.3px}
+.skc .kx .khd small{font-size:18px;font-weight:600;opacity:.8}
+.skc .kx .ksub{height:48px;background:#f1f4f8;font-size:24px}
+.skc .kx .ku{width:100px;font-size:26px;background:#fff}
 .skc input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .skc input::-webkit-outer-spin-button,.skc input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 
@@ -363,19 +371,18 @@ body.hasbar{padding-bottom:130px}
 <tr><td class="sec" style="font-size:34px">Fuel Density</td><td class="sec" style="font-size:22px">DISCREPANCY<br>(CALCULATED – BOWSER)</td></tr>
 <tr><td class="in" id="dencell"><input id="density" aria-label="Fuel Density"></td><td class="discc" id="discrepancy"><div class="boxes calc"><span style="width:88px" id="xb1"></span><span style="width:91px" id="xb2"></span><span style="width:83px" id="xb3"></span><span style="width:83px" id="xb4"></span><span style="flex:1" id="xb5"></span></div></td></tr>
 </table>
-<div class="gap"></div>
-<table class="first" style="width:670px">
-<colgroup><col style="width:450px"><col style="width:220px"></colgroup>
-<tr><td style="font-size:28px">Total QTY (USGal)</td><td class="in"><input id="usgal"></td></tr>
+<div class="kx">
+<table class="first kusg">
+<tr><td colspan="2" class="khd">REFUEL QTY</td></tr>
+<tr><td class="in"><input id="usgal"></td><td class="ku">USG</td></tr>
 </table>
-<div class="gap"></div>
-<table class="first" style="width:460px">
-<colgroup><col style="width:243px"><col style="width:217px"></colgroup>
-<tr><td class="tk" style="font-size:28px">FWD</td><td class="in"><input id="fwd"></td></tr>
-<tr><td class="tk" style="font-size:28px">AFT 1</td><td class="in"><input id="aft1"></td></tr>
-<tr><td class="tk" style="font-size:28px">AFT 2</td><td class="in"><input id="aft2"></td></tr>
-<tr><td class="tk" style="font-size:28px">CTR</td><td class="in"><input id="ctrtank"></td></tr>
+<table class="first ktank">
+<colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup>
+<tr><td colspan="4" class="khd">DEPARTURE CENTRE TANK <small>(합계 → 위 표 Centre Depart)</small></td></tr>
+<tr><td class="ksub">FWD</td><td class="ksub">AFT1</td><td class="ksub">AFT2</td><td class="ksub">CTR</td></tr>
+<tr><td class="in"><input id="fwd"></td><td class="in"><input id="aft1"></td><td class="in"><input id="aft2"></td><td class="in"><input id="ctrtank"></td></tr>
 </table>
+</div>
 </div>
 </template>
 
