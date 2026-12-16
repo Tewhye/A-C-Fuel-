@@ -280,9 +280,15 @@ body.hasbar{padding-bottom:130px}
 .sak .rf .sgw input{font-size:27px;font-weight:800;color:#000}
 .sak .rf .sgl{font-size:17px;font-weight:700}
 .sak .usgbox td{height:56px}
-.sak .extra{margin:14px 14px 0;width:966px}
-.sak .extra td{height:56px;font-size:20px;font-weight:800}
-.sak .extra .hd{height:44px;background:#f1f4f8;font-size:17px}
+.sak .extras{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;margin:16px 14px 0;width:966px}
+.sak .extras table{width:auto}
+.sak .xusg{width:270px}
+.sak .xtank{width:600px}
+.sak .extras td{height:58px;font-size:20px;font-weight:800}
+.sak .extras .hd{height:44px;background:#1b2a44;color:#fff;font-size:17px;letter-spacing:.3px}
+.sak .extras .hd small{font-size:14px;font-weight:600;opacity:.8}
+.sak .extras .sub{height:38px;background:#f1f4f8;font-size:17px}
+.sak .extras .u{width:80px;background:#fff;font-size:18px}
 .sak td.ctrsum{padding:0 8px}
 
 .smh td{font-size:18px;font-weight:800;color:#000;height:50px}
@@ -391,11 +397,18 @@ body.hasbar{padding-bottom:130px}
 </table>
 <div class="foot"><span></span><span>MAA/ENGG/F/505 Rev.00</span></div>
 </div>
-<table class="extra">
-<colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup>
-<tr><td class="hd">USG</td><td class="hd">CTR</td><td class="hd">AFT1</td><td class="hd">AFT2</td></tr>
-<tr><td class="in"><input id="usg" type="number"></td><td class="in"><input id="d_ctr"></td><td class="in"><input id="d_aft1"></td><td class="in"><input id="d_aft2"></td></tr>
+<div class="extras">
+<table class="xusg">
+<tr><td colspan="2" class="hd">REFUEL QTY</td></tr>
+<tr><td class="in"><input id="usg" type="number"></td><td class="u">USG</td></tr>
 </table>
+<table class="xtank">
+<colgroup><col style="width:33.33%"><col style="width:33.33%"><col style="width:33.34%"></colgroup>
+<tr><td colspan="3" class="hd">DEPARTURE CTR/TRIM TANK <small>(합계 → 위 표 CTR/TRIM)</small></td></tr>
+<tr><td class="sub">CTR</td><td class="sub">AFT1</td><td class="sub">AFT2</td></tr>
+<tr><td class="in"><input id="d_ctr"></td><td class="in"><input id="d_aft1"></td><td class="in"><input id="d_aft2"></td></tr>
+</table>
+</div>
 </template>
 
 <!-- ───────── MH 시트 (GROUND ENGINEER / REFUELLER 흰 칸만) ───────── -->
