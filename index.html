@@ -84,8 +84,16 @@ body{font-family:Pretendard,'Pretendard Variable',-apple-system,'Apple SD Gothic
 .card .st::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--stx);box-shadow:0 0 0 4px rgba(232,0,10,.14)}
 .card.saved .st{display:inline-flex}
 @media (max-width:520px){.grid{gap:12px}.card{min-height:150px;padding:16px 14px 14px}.card .code{font-size:58px}.card .name{font-size:14px;letter-spacing:1px}.card .go{width:32px;height:32px;right:12px;top:12px}.card .go svg{width:17px;height:17px}}
-@media (min-width:760px),(orientation:landscape){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:760px),(orientation:landscape){.grid{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}}
 @media (orientation:landscape) and (max-height:560px){#home{min-height:calc(100svh - 54px);padding:18px}.card{min-height:150px}.card .code{font-size:56px}}
+/* 카드: 항공사 코드를 가운데 크게, 화살표는 오른쪽 아래 */
+.card{align-items:center;justify-content:center}
+.card .code{text-align:center}
+.card .go{top:auto;bottom:14px;right:14px}
+.card .st{position:absolute;left:16px;bottom:16px}
+@media (max-width:759px) and (orientation:portrait){.card:last-child:nth-child(odd){grid-column:1/-1;min-height:120px}}
+@media (orientation:landscape) and (max-height:560px){.card .go{width:30px;height:30px;bottom:10px;right:10px}}
+
 </style>
 <div id="home">
   <section class="gates" aria-label="항공사 선택">
@@ -179,6 +187,34 @@ body.hasbar{padding-bottom:130px}
 .skc .denc{padding:0;background:#c9f5c4}
 .skc .discc{padding:0}
 .skc .gap{height:26px}
+/* ── OD ── */
+.sod{padding:20px 20px 40px}
+.sod .paper{background:#fff;padding:14px}
+.sod table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:760px;font-family:Arial,'Helvetica Neue',sans-serif;border-top:var(--bw,2px) solid #222;border-left:var(--bw,2px) solid #222}
+.sod td{border:0;border-right:var(--bw,2px) solid #222;border-bottom:var(--bw,2px) solid #222;height:64px;padding:0 8px;text-align:center;vertical-align:middle;color:#000;font-size:22px;font-weight:800;position:relative}
+.sod .hd{height:52px;background:#f1f4f8;font-size:24px}
+.sod .obrand{height:48px;background:#fff;color:#a6192e;font:900 20px/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:2px}
+.sod .ottl{height:48px;background:#fff;color:#000;font:800 20px/1.1 Arial,sans-serif;letter-spacing:.5px}
+.sod .odx{display:flex;justify-content:space-between;gap:36px;margin-top:22px}
+.sod .ousg{width:250px}
+.sod .ofw{width:474px}
+.sod .odb .hd{background:#1b2a44;color:#fff}
+.sod .big{height:120px}
+.sod .out{color:#1a56db;font:800 40px 'Segoe UI',Arial,sans-serif}
+.sod .lit{display:table-cell;height:110px}
+.sod .lit .lb{position:absolute;left:14px;top:50%;transform:translateY(-50%);font:800 28px/1.1 Arial,sans-serif;color:#000;text-align:left}
+.sod .lit #od_lit{font-size:52px}
+.sod .blank{background:#fff}
+.sod .in{background:#c9f5c4;padding:0}
+.sod .in input{width:100%;height:100%;min-height:72px;border:none;background:transparent;text-align:center;font:800 34px 'Segoe UI',Arial,sans-serif;color:#000}
+.sod .kgc input{padding-right:40px}
+.sod .kg{position:absolute;right:10px;bottom:8px;font:800 16px Arial,sans-serif;color:#000;pointer-events:none}
+.sod .u{background:#fff;font-size:22px}
+.sod .oref{margin-top:22px}
+.sod .oref .rhd{height:56px;background:#ffd84d;color:#3d2a00;font-size:28px;letter-spacing:2px;text-align:center}
+.sod .oref .in{background:#d6e9ff}
+.sod .oref .sub{height:44px;background:#f1f4f8;font-size:19px}
+.sod .oref .rv{font-size:32px}
 .skc .kx{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;margin-top:22px}
 .skc .kusg{width:320px}
 .skc .ktank{width:737px}
@@ -418,6 +454,39 @@ body.hasbar{padding-bottom:130px}
 </div>
 </template>
 
+<!-- ───────── OD 시트 (손그림 배치 기준) ───────── -->
+<template id="t-od">
+<div class="paper">
+<table>
+<colgroup><col style="width:33.33%"><col style="width:33.33%"><col style="width:33.34%"></colgroup>
+<tr><td class="obrand">BATIK AIR</td><td colspan="2" class="ottl">AIRCRAFT JOURNEY LOG</td></tr>
+<tr><td class="hd">LEFT</td><td class="hd">CTR</td><td class="hd">RIGHT</td></tr>
+<tr><td class="out big"><span id="od_left"></span><span class="kg">KG</span></td><td class="out big" id="od_ctrcell"><span id="od_ctr"></span><span class="kg">KG</span></td><td class="out big"><span id="od_right"></span><span class="kg">KG</span></td></tr>
+<tr><td colspan="3" class="out lit"><span class="lb">UPLIFT<br>LITERS</span><span id="od_lit"></span></td></tr>
+</table>
+<div class="odx">
+<table class="odb ousg">
+<colgroup><col style="width:66%"><col style="width:34%"></colgroup>
+<tr><td colspan="2" class="hd">REFUEL</td></tr>
+<tr><td class="in"><input id="od_usg"></td><td class="u">USG</td></tr>
+</table>
+<table class="odb ofw">
+<colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+<tr><td class="hd">FINAL FUEL</td><td class="hd">WING FUEL</td></tr>
+<tr><td class="in kgc"><input id="od_final"><span class="kg">KG</span></td><td class="in kgc"><input id="od_wing"><span class="kg">KG</span></td></tr>
+</table>
+</div>
+<table class="oref">
+<colgroup><col style="width:33.33%"><col style="width:33.33%"><col style="width:33.34%"></colgroup>
+<tr><td colspan="3" class="rhd">확인용</td></tr>
+<tr><td class="sub">REMAIN</td><td class="sub">ONBOARD</td><td class="sub">DENSITY</td></tr>
+<tr><td class="in kgc"><input id="od_remain"><span class="kg">KG</span></td><td class="in kgc"><input id="od_onboard"><span class="kg">KG</span></td><td class="in" id="od_dencell"><input id="od_den"></td></tr>
+<tr><td class="sub">UPLIFT LITERS</td><td class="sub">UPLIFT KG</td><td class="sub">DISCREPANCY</td></tr>
+<tr><td class="out rv"><span id="od_rlit"></span><span class="kg">L</span></td><td class="out rv"><span id="od_rkg"></span><span class="kg">KG</span></td><td class="out rv"><span id="od_disc"></span><span class="kg">KG</span></td></tr>
+</table>
+</div>
+</template>
+
 <!-- ───────── MH 시트 (GROUND ENGINEER / REFUELLER 흰 칸만) ───────── -->
 <template id="t-mh">
 <table>
@@ -537,6 +606,28 @@ SHEETS.push({ code: 'MH', id: 'mh', ver: '9', w: 553, calc() {
   if (f12 > 0 && f21 > 0 && Math.abs(f26) > lim) extra.push({ el: $('mh_f26'), msg: `⚠ UPLIFT DISCREPANCY ${R(f26)} kg · ${type} 기준 ${lim.toLocaleString('en-US')} kg 초과 (MAGNASTICK 점검)` });
   return { base: f12, disc: Math.round(f26), ready: f12 > 0 && f21 > 0, discEl: $('mh_f26'), sgEl: $('mh_sgcell'), extra };
 }});
+/* OD: WING FUEL → LEFT·RIGHT에 같은 값, CTR = FINAL FUEL − (LEFT + RIGHT), LITER = USG × 3.78541 */
+SHEETS.push({ code: 'OD', id: 'od', ver: '2', w: 828, calc() {
+  const R = x => Math.round(x).toLocaleString('en-US');
+  const hasW = $('od_wing').value.trim() !== '', hasF = $('od_final').value.trim() !== '', hasU = $('od_usg').value.trim() !== '';
+  const wing = v('od_wing'), fin = v('od_final');
+  const ctr = fin - 2 * wing;
+  $('od_left').innerText = hasW ? R(wing) : '';
+  $('od_right').innerText = hasW ? R(wing) : '';
+  $('od_ctr').innerText = hasF ? R(ctr) : '';
+  $('od_lit').innerText = hasU ? R(v('od_usg') * CONV) : '';
+  /* 참고용: ONBOARD는 기록만, UPLIFT KG = UPLIFT LITERS × DENSITY */
+  const hasD = $('od_den').value.trim() !== '';
+  $('od_rlit').innerText = hasU ? R(v('od_usg') * CONV) : '';
+  const upkg = v('od_usg') * CONV * v('od_den');
+  $('od_rkg').innerText = hasU && hasD ? R(upkg) : '';
+  /* DISCREPANCY = ONBOARD − (REMAIN + UPLIFT KG) */
+  const hasO = $('od_onboard').value.trim() !== '';
+  $('od_disc').innerText = hasO && hasU && hasD ? R(v('od_onboard') - (v('od_remain') + upkg)) : '';
+  const extra = [];
+  if (hasF && ctr < 0) extra.push({ el: $('od_ctrcell'), msg: '⚠ CTR 값이 0보다 작아요 · FINAL FUEL이 WING FUEL × 2보다 작아요' });
+  return { base: 0, disc: 0, ready: false, sgEl: $('od_dencell'), extra };
+}});
 const BY = {}; SHEETS.forEach(s => BY[s.id] = s);
 
 /* ===== 저장 ===== */
@@ -558,7 +649,7 @@ const NAMES = { '9g': 'Fuel Distribution', kc: 'Fuel Record', ak: 'Aircraft Fuel
 const GO = '<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>';
 function hasData(sh) { const d = store.get('sheet.' + sh.id + (sh.ver || '')); return Array.isArray(d) && d.some(x => x != null && String(x).trim() !== '' && !(sh.id === 'mh' && x === 'USG')); }
 function cards() {
-  $('grid').innerHTML = SHEETS.map(sh => `<button class="card${hasData(sh) ? ' saved' : ''}" type="button" data-id="${sh.id}"><span class="code">${sh.code}</span>${GO}<span><span class="st">작성 중</span><span class="name" style="display:block;margin-top:4px">${NAMES[sh.id] || ''}</span></span></button>`).join('');
+  $('grid').innerHTML = SHEETS.map(sh => `<button class="card${hasData(sh) ? ' saved' : ''}" type="button" data-id="${sh.id}"><span class="code">${sh.code}</span><span class="st">작성 중</span></button>`).join('');
 }
 cards();
 
@@ -605,8 +696,8 @@ function run() {
     if (pct > TOL) { res.discEl.classList.add('warn'); msgs.push(`⚠ DISCREPANCY ${pct.toFixed(1)}% (${loc(res.disc)} kg) · 허용 ${TOL}% 초과`); }
   }
   (res.extra || []).forEach(x => { x.el.classList.add('warn'); msgs.push(x.msg); });
-  const sgInput = res.sgEl.tagName === 'INPUT' ? res.sgEl : res.sgEl.querySelector('input');
-  const sgRaw = sgInput.value.trim();
+  const sgInput = !res.sgEl ? null : res.sgEl.tagName === 'INPUT' ? res.sgEl : res.sgEl.querySelector('input');
+  const sgRaw = sgInput ? sgInput.value.trim() : '';
   if (sgRaw !== '') {
     const sg = res.sgVal != null ? res.sgVal : parseFloat(sgRaw);
     if (isNaN(sg) || sg < SG_MIN || sg > SG_MAX) { res.sgEl.classList.add('warn'); msgs.push(`⚠ 비중(SG) ${sgRaw} · 허용 범위 ${SG_MIN.toFixed(3)} ~ ${SG_MAX.toFixed(3)} 밖`); }
