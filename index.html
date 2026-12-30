@@ -3,13 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="STX Aero Service">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>STX Fuel Sheets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,18 +48,6 @@ body{font-family:Pretendard,'Pretendard Variable',-apple-system,'Apple SD Gothic
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"></div>
-<style>
-/* 시작 화면: 앱을 열 때 1.6초 보여 주고 사라짐 (누르면 바로 넘어감) */
-#splash{position:fixed;inset:0;z-index:200;background:#5e5e7e url(splash.jpg) center/cover no-repeat;transition:opacity .5s ease}
-/* 세로로 긴 화면: 로고가 잘리지 않게 사진 폭을 맞추고 위아래는 사진 색으로 채움 */
-@media (max-aspect-ratio:640/1260){#splash{overflow:hidden;background:#5c5d7d}#splash::before{content:'';position:absolute;inset:-40px;background:url(splash.jpg) center/cover no-repeat;filter:blur(22px) brightness(.95)}#splash::after{content:'';position:absolute;inset:0;background:url(splash.jpg) center/168.75vw auto no-repeat}}
-#splash.out{opacity:0;pointer-events:none}
-</style>
-<script>
-(function(){var sp=document.getElementById('splash');var done=false;function hide(){if(done)return;done=true;sp.classList.add('out');setTimeout(function(){sp.remove()},600)}
-var img=new Image();img.onload=function(){setTimeout(hide,1600)};img.onerror=hide;img.src='splash.jpg';sp.addEventListener('click',hide);setTimeout(hide,4000)})();
-</script>
 
 <div class="top" id="top">
   <button class="tbtn" id="back" type="button" aria-label="뒤로가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span class="t">뒤로</span></button>
@@ -955,12 +936,6 @@ function route() {
 window.addEventListener('hashchange', route);
 setInterval(() => { if (cur && cur.id === 'mel') run(); }, 1000);
 route();
-}
-</script>
-<script>
-/* 오프라인 저장 (인터넷이 없어도 열리게) */
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); });
 }
 </script>
 </body>
