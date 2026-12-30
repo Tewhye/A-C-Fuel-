@@ -938,5 +938,11 @@ setInterval(() => { if (cur && cur.id === 'mel') run(); }, 1000);
 route();
 }
 </script>
+<script>
+/* 인터넷 없이도 열리게 (GitHub 주소로 한 번 열면 휴대폰에 저장됨) */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); });
+}
+</script>
 </body>
 </html>
